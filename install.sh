@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =========================================================
-#  digitalxsh — one-shot installer for VPS
-#  نصب کننده یک‌باره برای سرور (Ubuntu / Debian / CentOS / Alma / Alpine)
+#  digitalxsh — one-shot installer for Debian VPS
+#  نصب کننده یک‌باره برای سرور دبیان (Ubuntu هم پشتیبانی می‌شود)
 #
 #  Usage:
 #    sudo bash install.sh
@@ -62,6 +62,15 @@ else
   exit 1
 fi
 log "Package manager detected: $PKG"
+
+# OS info (Debian/Ubuntu is the primary target)
+OS_INFO="unknown"
+if [ -r /etc/os-release ]; then
+  # shellcheck disable=SC1091
+  . /etc/os-release
+  OS_INFO="${NAME:-unknown} ${VERSION_ID:-}"
+fi
+log "OS: $OS_INFO (Debian 11/12 & Ubuntu fully supported)"
 
 pkg_install() {
   case "$PKG" in
@@ -218,7 +227,10 @@ if [ "$USE_SSL" = "true" ] && [ -n "$DOMAIN" ] && [ "$DOMAIN" != "_" ]; then
 fi
 
 # ---------- done ----------
-IP="$(curl -s -4 https://api.ipify.org 2>/dev/null || echo 'your-server-ip')"
+if ! command -v curl >/dev/null 2>&1; then
+  pkg_install curl >/dev/null 2>&1 || true
+fi
+IP="$(curl -s -4 --max-time 5 https://api.ipify.org 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || echo 'your-server-ip')"
 echo
 log "✅ digitalxsh is installed!"
 echo

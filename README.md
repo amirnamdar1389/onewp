@@ -33,15 +33,28 @@
 
 ## 🚀 نصب روی VPS
 
-### روش ۱) اسکریپت خودکار (پیشنهادی)
-
-فایل‌های پروژه را روی سرور کپی کنید (یا ریپو را clone کنید) و سپس:
+### روش ۱) یک دستور از طریق گیت‌هاب (بدون کپی فایل)
 
 ```bash
+curl -fsSL https://raw.githubusercontent.com/amirnamdar1389/onewp/arena/4f264ba2-onewp/install.sh | sudo bash -s -- yourdomain.com --ssl
+```
+
+یا اگر ترجیح می‌دهی اول اسکریپت را ببینی:
+
+```bash
+curl -fsSL -o install.sh https://raw.githubusercontent.com/amirnamdar1389/onewp/arena/4f264ba2-onewp/install.sh
+sudo bash install.sh yourdomain.com --ssl
+```
+
+### روش ۲) کلون کردن ریپو و اجرای اسکریپت
+
+```bash
+git clone --depth 1 --branch arena/4f264ba2-onewp https://github.com/amirnamdar1389/onewp.git digitalxsh
+cd digitalxsh
 sudo bash install.sh
 ```
 
-یا با دامنه:
+یا با دامنه و گواهی HTTPS:
 
 ```bash
 sudo bash install.sh yourdomain.com you@email.com --ssl

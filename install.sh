@@ -12,6 +12,8 @@ set -euo pipefail
 
 SITE_DIR="/var/www/digitalxsh"
 REPO_URL="https://github.com/amirnamdar1389/onewp.git"
+# اگر سایت در شاخه دیگری باشد اینجا را عوض کنید (یا DXSH_BRANCH را تنظیم کنید)
+BRANCH="${DXSH_BRANCH:-arena/4f264ba2-onewp}"
 CONF_FILE="/etc/nginx/conf.d/digitalxsh.conf"
 REALIP_FILE="/etc/nginx/conf.d/cloudflare-realip.conf"
 
@@ -89,7 +91,8 @@ else
   log "Site files not found next to install.sh — cloning from GitHub…"
   pkg_install git >/dev/null 2>&1 || true
   TMP_DIR="$(mktemp -d)"
-  if ! git clone --depth 1 "$REPO_URL" "$TMP_DIR"; then
+  log "Cloning $REPO_URL (branch: $BRANCH)…"
+  if ! git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$TMP_DIR"; then
     err "git clone failed. Copy this folder to the server (with index.html + assets/) and re-run."
     exit 1
   fi
@@ -201,8 +204,10 @@ fi
 # ---------- optional SSL ----------
 if [ "$USE_SSL" = "true" ] && [ -n "$DOMAIN" ] && [ "$DOMAIN" != "_" ]; then
   log "Requesting Let's Encrypt certificate for $DOMAIN …"
+  EMAIL_ARG=()
+  [ -n "$EMAIL" ] && EMAIL_ARG=(--email "$EMAIL")
   if command -v certbot >/dev/null 2>&1 || pkg_install certbot python3-certbot-nginx 2>/dev/null || pkg_install certbot; then
-    if $SUDO certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos ${EMAIL:+--email "$EMAIL"} --redirect; then
+    if $SUDO certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos "${EMAIL_ARG[@]}" --redirect; then
       log "HTTPS enabled for $DOMAIN"
     else
       warn "Certbot failed. Site is live on HTTP — re-run later with: sudo certbot --nginx -d $DOMAIN"

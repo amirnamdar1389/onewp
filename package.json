@@ -1,0 +1,13 @@
+{
+  "name": "78485136",
+  "version": "1.0.0",
+  "private": true,
+  "description": "78485136",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
